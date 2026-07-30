@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LeetCode Automation Platform</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css"/>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --surface: #1e293b;
+            --primary: #38bdf8;
+            --primary-hover: #0284c7;
+            --text: #f8fafc;
+            --text-muted: #94a3b8;
+            --border: #334155;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --error: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 2rem;
+        }
+
+        h1 {
+            font-weight: 600;
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+            background: linear-gradient(135deg, #38bdf8, #818cf8);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .card {
+            background-color: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.1);
+        }
+
+        .input-group {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+        }
+
+        input {
+            flex: 1;
+            padding: 0.75rem 1rem;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background-color: var(--bg);
+            color: var(--text);
+            font-size: 1rem;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+        }
+
+        button {
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            border: none;
+            background-color: var(--primary);
+            color: white;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+        }
+
+        button:hover {
+            background-color: var(--primary-hover);
+        }
+
+        button:active {
+            transform: scale(0.98);
+        }
+
+        button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .status {
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-top: 0.5rem;
+        }
+
+        .problem-info {
+            display: none;
+        }
+
+        .problem-info.active {
+            display: block;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 999px;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+        }
+
+        .badge.easy { background-color: rgba(16, 185, 129, 0.2); color: var(--success); }
+        .badge.medium { background-color: rgba(245, 158, 11, 0.2); color: var(--warning); }
+        .badge.hard { background-color: rgba(239, 68, 68, 0.2); color: var(--error); }
+
+        .content {
+            margin-bottom: 1.5rem;
+            line-height: 1.6;
+            color: #cbd5e1;
+            font-size: 0.95rem;
+        }
+        
+        .content pre {
+            background: var(--bg);
+            padding: 1rem;
+            border-radius: 8px;
+            overflow-x: auto;
+        }
+
+        .code-container {
+            position: relative;
+        }
+        
+        pre[class*="language-"] {
+            border-radius: 8px;
+            margin: 0;
+            border: 1px solid var(--border);
+        }
+
+        .loader {
+            display: none;
+            width: 24px;
+            height: 24px;
+            border: 3px solid rgba(255,255,255,0.3);
+            border-radius: 50%;
+            border-top-color: white;
+            animation: spin 1s ease-in-out infinite;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+
+    <h1>LeetCode Automator</h1>
+
+    <div class="container">
+        <div class="card">
+            <h2>Discover Problem</h2>
+            <br>
+            <div class="input-group">
+                <input type="text" id="slugInput" placeholder="Enter problem slug (e.g. two-sum)" value="two-sum">
+                <button id="fetchBtn" onclick="fetchProblem()">Fetch</button>
+            </div>
+            <div class="input-group">
+                <label for="langSelect" style="flex: 0 0 auto; align-self: center; color: var(--text-muted);">Language:</label>
+                <select id="langSelect" style="flex: 1; padding: 0.75rem 1rem; border-radius: 8px; border: 1px solid var(--border); background-color: var(--bg); color: var(--text); font-size: 1rem; outline: none;">
+                    <option value="python3">Python</option>
+                    <option value="java">Java</option>
+                    <option value="cpp">C++</option>
+                    <option value="javascript">JavaScript</option>
+                </select>
+            </div>
+            <div id="fetchStatus" class="status"></div>
+        </div>
+
+        <div class="card problem-info" id="problemCard">
+            <h2 id="problemTitle"></h2>
+            <span id="problemDifficulty" class="badge"></span>
+            <div class="content" id="problemContent"></div>
+            
+            <button id="generateBtn" onclick="generateCode()">Generate Solution (AI)</button>
+            <div id="genStatus" class="status" style="margin-bottom: 1rem;"></div>
+            
+            <div class="code-container" style="display: none;" id="solutionContainer">
+                <pre><code class="language-python" id="solutionCode"></code></pre>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-python.min.js"></script>
+    <script>
+        const API_BASE = window.location.origin;
+
+        async function fetchProblem() {
+            const slug = document.getElementById('slugInput').value.trim();
+            if (!slug) {
+                document.getElementById('fetchStatus').innerHTML = 'Please enter a valid slug.';
+                return;
+            }
+
+            const btn = document.getElementById('fetchBtn');
+            const status = document.getElementById('fetchStatus');
+            const card = document.getElementById('problemCard');
+            
+            btn.disabled = true;
+            status.innerHTML = 'Fetching data...';
+            card.classList.remove('active');
+            document.getElementById('solutionContainer').style.display = 'none';
+            document.getElementById('solutionCode').textContent = '';
+
+            try {
+                const response = await fetch(`${API_BASE}/api/problem/${slug}`);
+                const data = await response.json();
+                
+                if (data.success) {
+                    status.innerHTML = 'Problem loaded successfully!';
+                    document.getElementById('problemTitle').textContent = data.problem.title;
+                    
+                    const diffBadge = document.getElementById('problemDifficulty');
+                    diffBadge.textContent = data.problem.difficulty;
+                    diffBadge.className = `badge ${data.problem.difficulty.toLowerCase()}`;
+                    
+                    document.getElementById('problemContent').innerHTML = data.problem.content;
+                    card.classList.add('active');
+                } else {
+                    status.innerHTML = `Error: ${data.detail || 'Failed to load'}`;
+                }
+            } catch (error) {
+                status.innerHTML = 'Error connecting to backend.';
+            } finally {
+                btn.disabled = false;
+            }
+        }
+
+        async function generateCode() {
+            const slug = document.getElementById('slugInput').value.trim();
+            const btn = document.getElementById('generateBtn');
+            const status = document.getElementById('genStatus');
+            const container = document.getElementById('solutionContainer');
+            const codeBlock = document.getElementById('solutionCode');
+
+            btn.disabled = true;
+            status.innerHTML = 'Generating AI Solution... (This may take a few seconds)';
+            container.style.display = 'none';
+
+            try {
+                const lang = document.getElementById('langSelect').value;
+                const response = await fetch(`${API_BASE}/api/generate`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ title_slug: slug, lang })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    status.innerHTML = 'Solution generated successfully!';
+                    codeBlock.textContent = data.solution;
+                    container.style.display = 'block';
+                    Prism.highlightElement(codeBlock);
+                } else {
+                    status.innerHTML = `Error: ${data.detail || 'Generation failed'}`;
+                }
+            } catch (error) {
+                status.innerHTML = 'Error communicating with backend API.';
+            } finally {
+                btn.disabled = false;
+            }
+        }
+    </script>
+</body>
+</html>
